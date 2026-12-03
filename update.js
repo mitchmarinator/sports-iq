@@ -1,5 +1,12 @@
-const audioTracks = {"football": ["audio/football/1.mp3", "audio/football/2.mp3", "audio/football/3.mp3", "audio/football/4.mp3"], "baseball": ["audio/baseball/1.mp3", "audio/baseball/2.mp3", "audio/baseball/3.mp3", "audio/baseball/4.mp3", "audio/baseball/5.mp3"], "basketball": ["audio/basketball/1.mp3", "audio/basketball/2.mp3", "audio/basketball/3.mp3", "audio/basketball/4.mp3", "audio/basketball/5.mp3"], "hockey": ["audio/hockey/1.mp3", "audio/hockey/2.mp3", "audio/hockey/3.mp3", "audio/hockey/4.mp3", "audio/hockey/5.mp3"], "intro": ["audio/intro/1.mp3", "audio/intro/2.mp3", "audio/intro/3.mp3", "audio/intro/4.mp3", "audio/intro/5.mp3"], "results": ["audio/results/1.mp3", "audio/results/2.mp3", "audio/results/3.mp3", "audio/results/4.mp3", "audio/results/5.mp3"], "trivia": ["audio/trivia/1.mp3", "audio/trivia/2.mp3"]};
-// Replace supplied questions, retaining the original site layout and quiz engine.
+const audioTracks = {
+  football: ["football/1.mp3","football/2.mp3","football/3.mp3","football/4.mp3"],
+  baseball: ["baseball/1.mp3","baseball/2.mp3","baseball/3.mp3","baseball/4.mp3","baseball/5.mp3"],
+  basketball: ["basketball/1.mp3","basketball/2.mp3","basketball/3.mp3","basketball/4.mp3","basketball/5.mp3"],
+  hockey: ["hockey/1.mp3","hockey/2.mp3","hockey/3.mp3","hockey/4.mp3","hockey/5.mp3"],
+  intro: ["1.mp3","2.mp3","3.mp3","4.mp3","5.mp3"],
+  results: ["results/1.mp3","results/2.mp3","results/3.mp3","results/4.mp3","results/5.mp3"],
+  trivia: ["trivia/1.mp3","trivia/2.mp3"]
+};// Replace supplied questions, retaining the original site layout and quiz engine.
 const revised = [
 [
 ['What does MLB stand for?','Major League Basketball','Major League Baseball','Major League Batting','Make Life Better',1],
