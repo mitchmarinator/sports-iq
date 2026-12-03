@@ -55,8 +55,13 @@ const revised = [
 revised.forEach((qs,si)=>{sports[si].q=qs;qs.forEach((q,i)=>Object.assign(questions[si*10+i],{text:q[0],options:q.slice(1,5),answer:q[5]}))});
 const music=new Audio(), effect=new Audio();let enabled=false, volume=.65, lastSport=-1, musicGroup='', effectTimer;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function playSafe(a){a.play().catch(()=>{});}
-function stopEffect(){clearTimeout(effectTimer);effect.pause();effect.currentTime=0;}
+function playSafe(a) {
+  a.muted = false;
+  a.load();
+  a.play().catch(error => {
+    alert("Audio error: " + error.message + "\nFile: " + a.src);
+  });
+}function stopEffect(){clearTimeout(effectTimer);effect.pause();effect.currentTime=0;}
 function syncVolume(){music.volume=enabled?volume*.38:0;effect.volume=enabled?volume:0;}
 function playMusic(group){if(musicGroup===group&&!music.paused)return;music.pause();musicGroup=group;music.src=pick(audioTracks[group]);music.loop=true;syncVolume();if(enabled)playSafe(music);}
 function stopMusic(){music.pause();musicGroup='';}
