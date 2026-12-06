@@ -22,45 +22,43 @@ function reaction(ok,withSound=true){clearReaction();if(ok)celebrate();if(withSo
 function hypeUI(){const section=document.createElement('section');section.className='hype-box';section.innerHTML='<button class="hype-face" aria-label="Click to hype the crowd"><img alt="Toronto fan reaction"></button><div class="hype-info"><p class="hype-title">RALLY THE CROWD!</p><div class="hype-meter" role="progressbar" aria-label="Crowd hype" aria-valuemin="0" aria-valuemax="100"><i></i></div><strong class="hype-level"></strong><div class="small muted">Click the Toronto legend to make the crowd louder.</div></div>';app.append(section);const b=section.querySelector('button'),img=b.querySelector('img');let current='';function update(){const f=faces[Math.floor(hype/20)%faces.length];if(current!==f[1]){current=f[1];img.src=gif(f[1]);img.alt=f[0];}img.style.setProperty('--zoom',1+hype*.006);section.querySelector('i').style.width=hype+'%';section.querySelector('.hype-meter').setAttribute('aria-valuenow',hype);section.querySelector('.hype-level').textContent=`${hype}% · ${hype<20?'Quiet arena':hype<50?'Getting loud':hype<80?'Playoff energy':hype<100?'Absolute chaos':'FULL STADIUM!'}`;sync();}b.onclick=()=>{if(!chosen){chosen=true;if(enabled)audioOn();}hype=Math.min(100,hype+5);update();if(enabled)play(crowd);b.classList.remove('hype-pop');void b.offsetWidth;b.classList.add('hype-pop');if(hype===100)celebrate();};update();}
 
 /* Original synthesized, neutral sports transition effects (no external audio assets). */
-const neutralSportClips = new Map();
-function neutralSportClip(sport,variant){
- const key=sport+':'+variant;
- if(neutralSportClips.has(key))return neutralSportClips.get(key);
- const rate=22050,n=Math.floor(rate*1.25),samples=new Float32Array(n);
- let seed=12345+sport*931+variant*739;
- function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;}
- function hit(at,amp,freq,decay,texture){
-  let low=0;for(let i=Math.floor(at*rate);i<n;i++){let t=i/rate-at;if(t>decay*8)break;let w=noise();low+=.18*(w-low);samples[i]+=amp*Math.exp(-t/decay)*((1-texture)*Math.sin(2*Math.PI*freq*t)+texture*(w-low*.55))*Math.min(1,t*1000);}
+const neutralSportClips=new Map();
+// Signature sport Foley: wood bat crack, stick/ice/puck slapshot, nylon net swish.
+function neutralSportClip(sport){
+ if(neutralSportClips.has(sport))return neutralSportClips.get(sport);
+ const rate=44100,n=rate*1.3|0,samples=new Float32Array(n);let seed=79817+sport*101;
+ function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;}
+ function strike(at,amp,decay,modes,rough){
+ let prev=0;for(let i=Math.ceil(at*rate);i<n;i++){const t=i/rate-at;if(t>decay*10)break;const w=noise(),high=w-prev;prev=w;let ring=0;for(const [f,a,d] of modes)ring+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t/d);samples[i]+=amp*(ring+rough*high*Math.exp(-t/decay))*Math.min(1,t*9000);}
  }
- function sweep(at,dur,f0,f1,amp,texture){
-  let low=0;for(let i=Math.floor(at*rate);i<Math.min(n,(at+dur)*rate);i++){let t=i/rate-at,u=t/dur;if(u<0)continue;let w=noise();low+=.12*(w-low);let env=Math.sin(Math.PI*u)**1.5;let phase=2*Math.PI*(f0*t+(f1-f0)*t*t/(2*dur));samples[i]+=amp*env*((1-texture)*Math.sin(phase)+texture*(w-low));}
+ function brush(at,duration,amp,cutoff){let lp=0,lp2=0;for(let i=Math.ceil(at*rate);i<Math.min(n,(at+duration)*rate);i++){const t=i/rate-at,u=t/duration;const w=noise();lp+=cutoff*(w-lp);lp2+=.018*(lp-lp2);const envelope=Math.pow(Math.sin(Math.PI*u),1.25);samples[i]+=amp*(lp-lp2)*envelope;}}
+ if(sport===0){ // wooden bat: extremely short attack, resonant wooden crack, field echo
+ strike(.12,1,.006,[[510,.36,.022],[1340,.65,.015],[2730,.45,.009],[4180,.2,.004]],.72);
+ strike(.195,.11,.009,[[510,.2,.023],[1340,.3,.019]],.4);
+ }else if(sport===1){ // stick scrapes ice, flexes, then puck releases and strikes the boards
+ brush(.035,.17,.34,.65);
+ strike(.20,.82,.012,[[210,.52,.035],[430,.34,.025],[870,.4,.014],[1660,.21,.01]],.63);
+ strike(.235,.78,.006,[[760,.46,.017],[1570,.5,.012],[3200,.18,.006]],.58);
+ brush(.25,.15,.19,.45);
+ strike(.56,.21,.018,[[115,.55,.07],[310,.26,.028]],.32);
+ }else if(sport===2){ // soft ball entering net followed by fluttering nylon strands
+ brush(.09,.12,.13,.24);brush(.20,.29,.95,.35);brush(.25,.25,.48,.7);
+ for(let j=0;j<9;j++)strike(.23+j*.024,.12*(1-j*.065),.004,[[450+j*46,.14,.01]],.44);
+ brush(.46,.18,.25,.22);
  }
- if(sport===0){
-  if(variant===0){hit(.18,.85,1050,.035,.65);hit(.25,.3,180,.065,.4);}
-  if(variant===1){hit(.18,.8,145,.065,.55);sweep(.13,.13,400,180,.2,.95);}
-  if(variant===2){hit(.14,.75,340,.045,.65);hit(.42,.36,200,.06,.5);}
- }else if(sport===1){
-  if(variant===0){hit(.18,.8,840,.045,.6);sweep(.21,.3,450,180,.25,.95);}
-  if(variant===1){sweep(.08,.35,1100,450,.65,.9);sweep(.51,.33,750,300,.45,.9);}
-  if(variant===2){hit(.14,.7,1150,.035,.5);hit(.38,.58,950,.035,.5);}
- }else if(sport===2){
-  if(variant===0){hit(.12,.85,85,.10,.18);hit(.49,.65,100,.075,.2);hit(.78,.42,115,.055,.2);}
-  if(variant===1){sweep(.12,.2,1600,2600,.55,.18);sweep(.44,.24,2400,1250,.48,.2);}
-  if(variant===2){sweep(.15,.32,950,240,.65,.94);hit(.42,.35,145,.07,.5);}
- }else{
-  if(variant===0){sweep(.15,.27,2350,2400,.6,.03);sweep(.49,.16,2400,2350,.35,.04);}
-  if(variant===1){hit(.16,.7,175,.045,.48);hit(.28,.52,100,.08,.5);}
-  if(variant===2){sweep(.12,.19,500,200,.25,.9);hit(.31,.8,115,.085,.48);}
- }
- let peak=0;for(const x of samples)peak=Math.max(peak,Math.abs(x));const gain=.65/Math.max(.01,peak);
- const bytes=new Uint8Array(44+n*2),v=new DataView(bytes.buffer);
- function tag(offset,s){for(let i=0;i<s.length;i++)bytes[offset+i]=s.charCodeAt(i);}
+ let peak=0;for(const x of samples)peak=Math.max(peak,Math.abs(x));const bytes=new Uint8Array(44+n*2),v=new DataView(bytes.buffer);
+ function tag(p,s){for(let i=0;i<s.length;i++)bytes[p+i]=s.charCodeAt(i);}
  tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
- for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]*gain))*32767),true);
- const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));neutralSportClips.set(key,url);return url;
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(samples[i]*.78/Math.max(.01,peak)*32767),true);
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));neutralSportClips.set(sport,url);return url;
 }
-const neutralSportLast=new Map();
-function playNeutralSport(sport){const last=neutralSportLast.get(sport);const choices=[0,1,2].filter(x=>x!==last);const variant=choices[Math.floor(Math.random()*choices.length)];neutralSportLast.set(sport,variant);sfx(neutralSportClip(sport,variant),1300,.23);}
+function playNeutralSport(sport){
+ if(sport!==3){sfx(neutralSportClip(sport),1300,.46);return;}
+ clearTimeout(effectTimer);effect.pause();
+ if(!enabled||!('speechSynthesis' in window))return;
+ try{const utterance=new SpeechSynthesisUtterance('Ten! Hut!');utterance.lang='en-US';utterance.pitch=.72;utterance.rate=1.18;utterance.volume=volume*.65;window.speechSynthesis.speak(utterance);}catch(e){}
+}
+controls.querySelector('button').addEventListener('click',()=>{if(!enabled&&screen==='quiz'&&'speechSynthesis' in window)window.speechSynthesis.cancel();});
 
 const baseHome=home,baseStart=start,baseQuiz=quiz,baseResults=results;
 home=function(){clearReaction();effect.pause();crowd.pause();hype=0;lastSport=-1;baseHome();const title=app.querySelector('h1');title.innerHTML='Smart or just lucky?<br><span class="cyan">Sports Fan IQ Test</span>';hypeUI();setMusic('intro');};
