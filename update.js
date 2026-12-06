@@ -122,3 +122,62 @@ function showStinger(i){removeStinger();const t=stingerTeams[i];if(!t)return;
 const stingerQuiz=quiz,stingerHome=home,stingerResults=results,stingerPerformance=performance;
 quiz=function(...args){const i=questions[index].sport;const changed=i!==lastSport;stingerQuiz(...args);if(changed)showStinger(i);};
 home=function(...args){removeStinger();return stingerHome(...args);};results=function(...args){removeStinger();return stingerResults(...args);};performance=function(...args){removeStinger();return stingerPerformance(...args);};
+
+
+/* SPORTS IQ arena hall-of-fame opening */
+const arenaIntroCSS=document.createElement('style');
+arenaIntroCSS.textContent=`
+.siq-arena{position:fixed;inset:0;z-index:3000;isolation:isolate;overflow:hidden;background:#030812;color:#fff;display:grid;place-items:center;perspective:1000px;transition:opacity .85s ease,transform .85s ease;font-family:system-ui,sans-serif}
+.siq-arena.exit{opacity:0;transform:scale(1.045);pointer-events:none}
+.siq-arena-bg{position:absolute;inset:-10%;z-index:-5;background:linear-gradient(180deg,#03091699,#061b3caa 50%,#030812 93%),url('https://images.pexels.com/photos/139762/pexels-photo-139762.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover;animation:arenaCamera 8s ease-out both}
+@keyframes arenaCamera{from{transform:scale(1.3)}to{transform:scale(1)}}
+.siq-arena-floor{position:absolute;inset:50% -35% -75%;z-index:-3;background:repeating-linear-gradient(90deg,transparent 0 79px,#6dbbff21 80px 81px),repeating-linear-gradient(0deg,transparent 0 79px,#6dbbff21 80px 81px),radial-gradient(ellipse at center,#1b4c8b99,#030812 65%);transform:rotateX(64deg);transform-origin:center top;mask-image:linear-gradient(black,transparent)}
+.siq-arena-ring{position:absolute;inset:12% 3% 20%;border:2px solid #6eb6ff38;border-radius:50%;box-shadow:0 0 35px #4fa1ff33,inset 0 0 40px #4fa1ff22;transform:rotateX(55deg);z-index:-4}
+.siq-arena-beam{position:absolute;top:-8%;height:95%;width:27%;transform-origin:50% 0;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(180deg,#eef7ffad,#7ebaff35 45%,transparent);mix-blend-mode:screen;z-index:-2;animation:arenaSweep 3.7s ease-in-out infinite alternate}
+@keyframes arenaSweep{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+.siq-arena-beam:nth-of-type(even){animation-direction:alternate-reverse}
+.siq-arena-main{width:min(1250px,92vw);height:min(790px,90vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,24px);position:relative}
+.siq-arena-kicker{font-size:clamp(9px,1.3vw,15px);letter-spacing:.35em;text-align:center;font-weight:800;color:#b8deff;text-transform:uppercase;animation:arenaAppear 1s both}
+@keyframes arenaAppear{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.siq-arena-cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,28px);width:100%;perspective:900px}
+.siq-arena-case{position:relative;min-width:0;height:clamp(180px,40vh,410px);border:1px solid #b9e3ff91;border-radius:6px;background:linear-gradient(145deg,#e1f4ff20,#13396148 50%,#071327d9);box-shadow:inset 0 0 25px #9dd5ff22,0 14px 30px #0009,0 0 18px #4b9fff44;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;animation:arenaCase .9s cubic-bezier(.18,.8,.2,1) both;animation-delay:calc(.45s + var(--i)*.28s)}
+@keyframes arenaCase{from{opacity:0;transform:translateZ(-250px) translateY(50px) rotateY(-20deg)}to{opacity:1;transform:none}}
+.siq-arena-case:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#e5f5ff30 40%,transparent 52%);background-size:250% 100%;animation:arenaGlint 3.5s linear infinite;animation-delay:calc(var(--i)*.4s)}
+@keyframes arenaGlint{from{background-position:180% 0}to{background-position:-100% 0}}
+.siq-arena-case:after{content:'';position:absolute;top:0;left:16%;width:68%;height:3px;background:#e5f5ff;box-shadow:0 0 20px 8px #87caff55;z-index:3}
+.siq-arena-portrait{position:absolute;inset:8% 3% 22%;width:94%;height:70%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 18px #82bdff55);z-index:1}
+.siq-arena-teamlogo{position:absolute;inset:15% 12% auto;width:76%;height:50%;object-fit:contain;opacity:.22;filter:drop-shadow(0 0 20px #64a7ff)}
+.siq-arena-plaque{position:relative;z-index:3;padding:12px 5px;text-align:center;background:linear-gradient(0deg,#030b1afc,#071831db);border-top:1px solid #b5dfff60}
+.siq-arena-plaque strong{display:block;font-size:clamp(11px,2vw,25px);font-weight:950;line-height:1.05}
+.siq-arena-plaque small{font-size:clamp(8px,.85vw,12px);letter-spacing:.12em;color:#9bd3ff;font-weight:700}
+.siq-arena-title{position:relative;text-align:center;animation:arenaTitle 1.2s cubic-bezier(.16,.8,.2,1) 2.2s both}
+@keyframes arenaTitle{from{opacity:0;transform:scale(1.5) translateY(20px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+.siq-arena-title strong{display:block;font:italic 950 clamp(58px,12vw,155px)/.85 Impact,'Arial Black',system-ui;letter-spacing:-.035em;color:#f0f7ff;text-shadow:0 3px 0 #7bb8ff,0 7px 0 #1e4b96,0 14px 32px #000,0 0 35px #78baff88}
+.siq-arena-title small{display:block;margin-top:14px;font-size:clamp(9px,1.3vw,16px);font-weight:850;letter-spacing:.27em;color:#b7dfff;text-transform:uppercase}
+.siq-arena-skip{position:absolute;right:18px;bottom:18px;z-index:4;background:#09172cbf;color:#d8edff;border:1px solid #82baff88;border-radius:6px;padding:10px 16px;cursor:pointer;font:700 12px system-ui}
+.siq-arena-progress{position:absolute;bottom:0;left:0;height:3px;background:#84c9ff;box-shadow:0 0 14px #8ccaff;animation:arenaProgress 7.6s linear both}
+@keyframes arenaProgress{from{width:0}to{width:100%}}
+@media(max-width:600px){.siq-arena-main{height:auto;max-height:94vh;gap:15px}.siq-arena-cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.siq-arena-case{height:clamp(105px,22vh,220px)}.siq-arena-plaque{padding:6px 3px}.siq-arena-title strong{font-size:clamp(50px,15vw,90px)}.siq-arena-skip{bottom:10px;right:10px}}
+@media(prefers-reduced-motion:reduce){.siq-arena *,.siq-arena{animation:none!important;transition:none!important}.siq-arena-progress{display:none}}
+`;
+document.head.append(arenaIntroCSS);
+const arenaLegends=[
+ {name:'JOE CARTER',sub:'BLUE JAYS • 1993',logo:stingerTeams[0].logo,portrait:'https://a.espncdn.com/i/headshots/mlb/players/full/1168.png'},
+ {name:'MATS SUNDIN',sub:'MAPLE LEAFS • CAPTAIN',logo:stingerTeams[1].logo,portrait:''},
+ {name:'KAWHI LEONARD',sub:'RAPTORS • 2019',logo:stingerTeams[2].logo,portrait:'https://a.espncdn.com/i/headshots/nba/players/full/6450.png'},
+ {name:'DOUG FLUTIE',sub:'ARGONAUTS • 1996–97',logo:stingerTeams[3].logo,portrait:''}
+];
+// Use verified team identity displays as the fallback; no unverified player portraits.
+arenaLegends[0].portrait='';
+function openArenaIntro(){
+ let played=false;try{played=sessionStorage.getItem('siq-arena-intro-v1')==='1';}catch(e){}if(played||screen!=='home')return;
+ const el=document.createElement('section');el.className='siq-arena';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sports IQ Toronto legends opening');
+ el.innerHTML='<div class="siq-arena-bg"></div><div class="siq-arena-floor"></div><div class="siq-arena-ring"></div>'+[4,26,48,70].map((x,i)=>'<div class="siq-arena-beam" style="left:'+x+'%;animation-delay:'+(-i*.7)+'s"></div>').join('')+'<div class="siq-arena-main"><div class="siq-arena-kicker">Toronto / Hall of legends / A city of champions</div><div class="siq-arena-cases">'+arenaLegends.map((l,i)=>'<article class="siq-arena-case" style="--i:'+i+'"><img class="siq-arena-teamlogo" alt="" src="'+l.logo+'"><img class="siq-arena-portrait" alt="'+(l.portrait?l.name:'Team emblem')+'" src="'+(l.portrait||l.logo)+'"><div class="siq-arena-plaque"><strong>'+l.name+'</strong><small>'+l.sub+'</small></div></article>').join('')+'</div><div class="siq-arena-title"><strong>SPORTS IQ</strong><small>Toronto sports trivia experience</small></div></div><button class="siq-arena-skip" type="button">Skip intro</button><div class="siq-arena-progress"></div>';
+ document.body.append(el);
+ el.querySelectorAll('.siq-arena-portrait').forEach((img,i)=>{img.onerror=()=>{img.onerror=null;if(arenaLegends[i].portrait)img.src=arenaLegends[i].logo;else{const fallback=document.createElement('div');fallback.className='siq-arena-portrait';fallback.style.cssText='display:grid;place-items:center;font-size:clamp(40px,8vw,100px)';fallback.textContent=['⚾','🏒','🏀','🏈'][i];img.replaceWith(fallback);}}});
+ const previousFocus=document.activeElement;const skip=el.querySelector('button');const savedOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const background=[...document.body.children].filter(x=>x!==el&&!['SCRIPT','STYLE'].includes(x.tagName));const prior=background.map(x=>x.inert);background.forEach(x=>x.inert=true);
+ let closed=false;let timer;function close(){if(closed)return;closed=true;clearTimeout(timer);try{sessionStorage.setItem('siq-arena-intro-v1','1');}catch(e){}document.removeEventListener('keydown',keys,true);el.classList.add('exit');background.forEach((x,i)=>x.inert=prior[i]);document.body.style.overflow=savedOverflow;previousFocus?.focus?.();setTimeout(()=>el.remove(),850);}
+ function keys(e){if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){e.preventDefault();skip.focus();}}
+ document.addEventListener('keydown',keys,true);skip.onclick=close;skip.focus({preventScroll:true});timer=setTimeout(close,matchMedia('(prefers-reduced-motion: reduce)').matches?3200:7600);
+}
+openArenaIntro();
