@@ -63,4 +63,4 @@ function performance(){screen='performance';const t=tally(),best=Math.max(...t.c
 function wireActions(){bind('retake',start);bind('share',share)}
 async function share(){const t=tally(),notice=document.querySelector('#notice');if(location.protocol==='file:'){notice.textContent='Publish the website first to get a shareable link. Your Sports IQ is '+t.iq+'!';return}const url=location.href.split('#')[0].split('?')[0],text=`My Sports IQ is ${t.iq}/160 (${t.total}/40 correct). Can you beat me?`;try{if(navigator.share){await navigator.share({title:'Sports IQ',text,url});return}if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+url);notice.textContent='Challenge copied! Paste it into a message to your friend.';return}}catch(e){if(e.name==='AbortError')return}notice.textContent='Copy this challenge: '+text+' '+url}
  bind('homeLink',()=>{if(screen==='quiz'&&!confirm('Return home and lose your current progress?'))return;home()});home();
-</script><script src="update.js?v=20261206-sportmemes4"></script></body></html>
+</script><script src="update.js?v=20261206-recordings-7-v2"></script></body></html>
