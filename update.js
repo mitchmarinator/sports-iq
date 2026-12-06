@@ -20,10 +20,52 @@ const reactionBags=new Map(),reactionLast=new Map();
 function takeReaction(key,values){let bag=reactionBags.get(key);if(!bag||!bag.length){bag=values.slice();for(let i=bag.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[bag[i],bag[k]]=[bag[k],bag[i]];}if(bag.length>1&&bag[bag.length-1]===reactionLast.get(key)){[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];}reactionBags.set(key,bag);}const value=bag.pop();reactionLast.set(key,value);return value;}
 function reaction(ok,withSound=true){clearReaction();if(ok)celebrate();if(withSound)sfx('reactions/'+(ok?'correct':'wrong')+'-'+(1+Math.floor(Math.random()*6))+'.mp3');const box=document.createElement('aside');box.className='reaction-toast'+(ok?'':' fail');box.setAttribute('role','status');const sport=screen==='quiz'?questions[index].sport:-1;const pool=sportReactionPools[sport]||{win:happy,lose:sad,good:['LET’S GOOO!','TORONTO W!','ABSOLUTE CLUTCH!','BIG BRAIN!'],bad:['NAHHH!','BENCH HIM!','THAT WAS SUS!','BRUH...']};const key=sport+':'+ok;const title=takeReaction(key+':title',ok?pool.good:pool.bad);const id=takeReaction(key+':gif',ok?pool.win:pool.lose);const heading=document.createElement('div');heading.className='reaction-title';heading.textContent=title;const img=document.createElement('img');img.alt=(sport>=0?sports[sport].name+' ':'')+(ok?'celebration':'fail reaction');img.src=gif(id);let tries=0;img.onerror=()=>{if(++tries<3){img.src=gif(takeReaction(key+':gif',ok?pool.win:pool.lose));}else img.remove();};const credit=document.createElement('small');credit.textContent='Via GIPHY';box.append(heading,img,credit);document.body.append(box);reactionTimer=setTimeout(()=>box.remove(),2500);}
 function hypeUI(){const section=document.createElement('section');section.className='hype-box';section.innerHTML='<button class="hype-face" aria-label="Click to hype the crowd"><img alt="Toronto fan reaction"></button><div class="hype-info"><p class="hype-title">RALLY THE CROWD!</p><div class="hype-meter" role="progressbar" aria-label="Crowd hype" aria-valuemin="0" aria-valuemax="100"><i></i></div><strong class="hype-level"></strong><div class="small muted">Click the Toronto legend to make the crowd louder.</div></div>';app.append(section);const b=section.querySelector('button'),img=b.querySelector('img');let current='';function update(){const f=faces[Math.floor(hype/20)%faces.length];if(current!==f[1]){current=f[1];img.src=gif(f[1]);img.alt=f[0];}img.style.setProperty('--zoom',1+hype*.006);section.querySelector('i').style.width=hype+'%';section.querySelector('.hype-meter').setAttribute('aria-valuenow',hype);section.querySelector('.hype-level').textContent=`${hype}% · ${hype<20?'Quiet arena':hype<50?'Getting loud':hype<80?'Playoff energy':hype<100?'Absolute chaos':'FULL STADIUM!'}`;sync();}b.onclick=()=>{if(!chosen){chosen=true;if(enabled)audioOn();}hype=Math.min(100,hype+5);update();if(enabled)play(crowd);b.classList.remove('hype-pop');void b.offsetWidth;b.classList.add('hype-pop');if(hype===100)celebrate();};update();}
+
+/* Original synthesized, neutral sports transition effects (no external audio assets). */
+const neutralSportClips = new Map();
+function neutralSportClip(sport,variant){
+ const key=sport+':'+variant;
+ if(neutralSportClips.has(key))return neutralSportClips.get(key);
+ const rate=22050,n=Math.floor(rate*1.25),samples=new Float32Array(n);
+ let seed=12345+sport*931+variant*739;
+ function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;}
+ function hit(at,amp,freq,decay,texture){
+  let low=0;for(let i=Math.floor(at*rate);i<n;i++){let t=i/rate-at;if(t>decay*8)break;let w=noise();low+=.18*(w-low);samples[i]+=amp*Math.exp(-t/decay)*((1-texture)*Math.sin(2*Math.PI*freq*t)+texture*(w-low*.55))*Math.min(1,t*1000);}
+ }
+ function sweep(at,dur,f0,f1,amp,texture){
+  let low=0;for(let i=Math.floor(at*rate);i<Math.min(n,(at+dur)*rate);i++){let t=i/rate-at,u=t/dur;if(u<0)continue;let w=noise();low+=.12*(w-low);let env=Math.sin(Math.PI*u)**1.5;let phase=2*Math.PI*(f0*t+(f1-f0)*t*t/(2*dur));samples[i]+=amp*env*((1-texture)*Math.sin(phase)+texture*(w-low));}
+ }
+ if(sport===0){
+  if(variant===0){hit(.18,.85,1050,.035,.65);hit(.25,.3,180,.065,.4);}
+  if(variant===1){hit(.18,.8,145,.065,.55);sweep(.13,.13,400,180,.2,.95);}
+  if(variant===2){hit(.14,.75,340,.045,.65);hit(.42,.36,200,.06,.5);}
+ }else if(sport===1){
+  if(variant===0){hit(.18,.8,840,.045,.6);sweep(.21,.3,450,180,.25,.95);}
+  if(variant===1){sweep(.08,.35,1100,450,.65,.9);sweep(.51,.33,750,300,.45,.9);}
+  if(variant===2){hit(.14,.7,1150,.035,.5);hit(.38,.58,950,.035,.5);}
+ }else if(sport===2){
+  if(variant===0){hit(.12,.85,85,.10,.18);hit(.49,.65,100,.075,.2);hit(.78,.42,115,.055,.2);}
+  if(variant===1){sweep(.12,.2,1600,2600,.55,.18);sweep(.44,.24,2400,1250,.48,.2);}
+  if(variant===2){sweep(.15,.32,950,240,.65,.94);hit(.42,.35,145,.07,.5);}
+ }else{
+  if(variant===0){sweep(.15,.27,2350,2400,.6,.03);sweep(.49,.16,2400,2350,.35,.04);}
+  if(variant===1){hit(.16,.7,175,.045,.48);hit(.28,.52,100,.08,.5);}
+  if(variant===2){sweep(.12,.19,500,200,.25,.9);hit(.31,.8,115,.085,.48);}
+ }
+ let peak=0;for(const x of samples)peak=Math.max(peak,Math.abs(x));const gain=.65/Math.max(.01,peak);
+ const bytes=new Uint8Array(44+n*2),v=new DataView(bytes.buffer);
+ function tag(offset,s){for(let i=0;i<s.length;i++)bytes[offset+i]=s.charCodeAt(i);}
+ tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]*gain))*32767),true);
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));neutralSportClips.set(key,url);return url;
+}
+const neutralSportLast=new Map();
+function playNeutralSport(sport){const last=neutralSportLast.get(sport);const choices=[0,1,2].filter(x=>x!==last);const variant=choices[Math.floor(Math.random()*choices.length)];neutralSportLast.set(sport,variant);sfx(neutralSportClip(sport,variant),1300,.23);}
+
 const baseHome=home,baseStart=start,baseQuiz=quiz,baseResults=results;
 home=function(){clearReaction();effect.pause();crowd.pause();hype=0;lastSport=-1;baseHome();const title=app.querySelector('h1');title.innerHTML='Smart or just lucky?<br><span class="cyan">Sports Fan IQ Test</span>';hypeUI();setMusic('intro');};
 start=function(){locked.clear();clearReaction();lastSport=-1;if(!chosen){chosen=true;audioOn();}setMusic('trivia');baseStart();};
-quiz=function(...args){const q=questions[index];if(q.sport!==lastSport){lastSport=q.sport;sfx(track(sports[q.sport].name.toLowerCase()),3000,.23);}baseQuiz(...args);const answered=answers[index]!==null;const choices=[...app.querySelectorAll('.option')];choices.forEach((old,i)=>{const b=old.cloneNode(true);old.replaceWith(b);if(answered){b.disabled=true;if(i===q.answer)b.classList.add('good');else if(i===answers[index])b.classList.add('bad');}else b.onclick=()=>{if(locked.has(index))return;locked.add(index);answers[index]=i;quiz();reaction(i===q.answer);document.querySelector('#next')?.focus();};});hypeUI();};
+quiz=function(...args){const q=questions[index];if(q.sport!==lastSport){lastSport=q.sport;playNeutralSport(q.sport);}baseQuiz(...args);const answered=answers[index]!==null;const choices=[...app.querySelectorAll('.option')];choices.forEach((old,i)=>{const b=old.cloneNode(true);old.replaceWith(b);if(answered){b.disabled=true;if(i===q.answer)b.classList.add('good');else if(i===answers[index])b.classList.add('bad');}else b.onclick=()=>{if(locked.has(index))return;locked.add(index);answers[index]=i;quiz();reaction(i===q.answer);document.querySelector('#next')?.focus();};});hypeUI();};
 results=function(){const wasQuiz=screen==='quiz';clearReaction();crowd.pause();setMusic('');baseResults();if(wasQuiz){const n=tally().total;sfx(`results/${n>=36?1:n>=28?2:n>=20?3:n>=10?4:5}.mp3`,8000);reaction(n>=28,false);}};
 home();
 
