@@ -77,3 +77,48 @@ function setScene(i){if(i===activeScene)return;activeScene=i;if(i<0){scene.class
 function mountFilm(){const hero=app.querySelector('.hero');if(!hero||hero.querySelector('video')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const v=document.createElement('video');v.className='stadium-film';v.muted=true;v.defaultMuted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-hidden','true');v.src='https://www.pexels.com/download/video/31472379/';v.addEventListener('playing',()=>hero.classList.add('video-ready'));v.addEventListener('error',()=>hero.classList.remove('video-ready'));hero.prepend(v);v.playbackRate=.75;v.play().catch(()=>{});}
 const cinematicHome=home,cinematicQuiz=quiz,cinematicResults=results,cinematicPerformance=performance;home=function(){setScene(-1);cinematicHome();mountFilm();};quiz=function(...args){setScene(questions[index].sport);cinematicQuiz(...args);};results=function(){setScene(-1);cinematicResults();};performance=function(){setScene(-1);cinematicPerformance();};
 function unlockAudio(e){if(e.target.closest('#audio-toggle'))return;if(enabled){chosen=true;sync();if(group)play(music);if(hype>0&&screen==='quiz')play(crowd);}document.removeEventListener('click',unlockAudio,true);document.removeEventListener('keydown',unlockAudio,true);}document.addEventListener('click',unlockAudio,true);document.addEventListener('keydown',unlockAudio,true);home();
+
+
+/* Toronto broadcast category stingers */
+const stingerTeams=[
+ {sport:'BASEBALL',team:'TORONTO BLUE JAYS',year:'1993',moment:'TOUCH ’EM ALL, JOE!',detail:'WORLD SERIES CHAMPIONS',logo:'https://a.espncdn.com/i/teamlogos/mlb/500/tor.png',ids:['6JaG9FQSzLY','q8MPrVdeIt4'],file:'baseball'},
+ {sport:'HOCKEY',team:'TORONTO MAPLE LEAFS',year:'1967',moment:'THE CUP COMES HOME',detail:'STANLEY CUP CHAMPIONS',logo:'https://a.espncdn.com/i/teamlogos/nhl/500/tor.png',ids:['gatNKICLmxM','5INBo0GOxwc'],file:'hockey'},
+ {sport:'BASKETBALL',team:'TORONTO RAPTORS',year:'2019',moment:'THE SHOT',detail:'GAME 7 • THE BUZZER BEATER',logo:'https://a.espncdn.com/i/teamlogos/nba/500/tor.png',ids:['8Ap3jYl0nAA'],file:'basketball'},
+ {sport:'FOOTBALL',team:'TORONTO ARGONAUTS',year:'2024',moment:'GREY CUP GLORY',detail:'19TH GREY CUP TITLE',logo:'https://a.espncdn.com/i/teamlogos/cfl/500/tor.png',ids:['zZiw-NGDkaE','BqVx97VFvlg'],file:'football'}
+];
+const stingerCSS=document.createElement('style');stingerCSS.textContent=`
+.siq-stinger{position:fixed;inset:0;z-index:850;overflow:hidden;background:#071329;color:#fff;isolation:isolate;animation:siq-wipe 3.25s both;display:grid;place-items:center;touch-action:none}
+@keyframes siq-wipe{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%)}12%,87%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}}
+.siq-stinger .siq-archive{position:absolute;inset:-8%;z-index:-4;overflow:hidden;background:linear-gradient(130deg,#143f80,#030c20)}
+.siq-stinger .siq-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.65) contrast(1.2);animation:siq-cut 1.02s ease-in-out both;animation-delay:var(--delay)}
+@keyframes siq-cut{0%{opacity:0;transform:scale(1.25) translateX(-6%)}12%,83%{opacity:.75}100%{opacity:0;transform:scale(1.05) translateX(5%)}}
+.siq-stinger .siq-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:-3}.siq-stinger .siq-clip.ready{opacity:.8}
+.siq-stinger:before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(110deg,#071329f2 6%,#0b2755c9 45%,#144fb56b 100%),linear-gradient(0deg,#020813b8,transparent 45%)}
+.siq-stinger:after{content:'';position:absolute;inset:-30%;z-index:-1;background:repeating-linear-gradient(116deg,transparent 0 85px,#6bbcff35 86px 89px,transparent 90px 120px,#fff3 121px 123px,transparent 124px 180px);transform:skewX(-12deg);animation:siq-lines .48s linear infinite;pointer-events:none}
+@keyframes siq-lines{to{transform:skewX(-12deg) translateX(160px)}}
+.siq-stinger .siq-inner{width:min(1100px,88vw);display:grid;grid-template-columns:1fr .55fr;align-items:center;gap:4vw;animation:siq-enter .55s cubic-bezier(.17,.8,.25,1) both;animation-delay:.15s}
+@keyframes siq-enter{from{transform:translateX(-120px) skewX(-8deg);opacity:0}to{transform:none;opacity:1}}
+.siq-stinger .siq-kicker{font:800 clamp(11px,1.5vw,19px) system-ui;letter-spacing:.23em;color:#9cdcff;text-transform:uppercase}
+.siq-stinger .siq-sport{font:italic 950 clamp(42px,9vw,128px)/.95 Impact,'Arial Black',system-ui;letter-spacing:-.035em;color:white;text-shadow:5px 6px 0 #1950a1,0 0 30px #62b5ff77;margin:12px 0}
+.siq-stinger .siq-team{font:800 clamp(15px,2.3vw,28px) system-ui;letter-spacing:.12em;color:#c8e8ff}
+.siq-stinger .siq-moment{border-left:4px solid #7bd3ff;padding-left:14px;margin-top:20px;font:800 clamp(15px,2vw,25px) system-ui;line-height:1.3}.siq-stinger .siq-moment small{display:block;font-size:.58em;letter-spacing:.12em;color:#a7d7ff}
+.siq-stinger .siq-logo{width:100%;max-height:45vh;object-fit:contain;filter:drop-shadow(0 0 26px #92ccff99);animation:siq-logo-in .7s cubic-bezier(.1,.7,.2,1) both;animation-delay:.28s}
+@keyframes siq-logo-in{from{transform:scale(1.7) rotate(-12deg);opacity:0}to{transform:scale(1);opacity:1}}
+.siq-stinger .siq-year{position:absolute;right:5vw;bottom:8vh;font:italic 950 clamp(40px,12vw,150px)/1 Impact,system-ui;color:#8ac4ff24;z-index:-1}
+.siq-stinger .siq-skip{position:absolute;bottom:22px;right:24px;color:#dceeff;background:#071329b0;border:1px solid #77baff;padding:8px 15px;border-radius:5px;font:600 13px system-ui;cursor:pointer}
+@media(max-width:600px){.siq-stinger .siq-inner{grid-template-columns:1fr;gap:20px;text-align:center}.siq-stinger .siq-logo{grid-row:1;max-height:25vh}.siq-stinger .siq-moment{border-left:0;border-top:2px solid #7bd3ff;padding:10px 0 0}}
+@media(prefers-reduced-motion:reduce){.siq-stinger,.siq-stinger *,.siq-stinger:after{animation:none!important}.siq-stinger .siq-shot:first-child{opacity:.6}.siq-stinger .siq-shot:not(:first-child){display:none}}
+`;document.head.append(stingerCSS);
+function removeStinger(){const el=document.querySelector('.siq-stinger');if(el){el.querySelector('video')?.pause();el.remove();}}
+const stingerPreloads=[];for(const t of stingerTeams){for(const url of [t.logo,...t.ids.map(id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg')]){const img=new Image();img.src=url;stingerPreloads.push(img);}}
+function showStinger(i){removeStinger();const t=stingerTeams[i];if(!t)return;
+ const el=document.createElement('section');el.className='siq-stinger';el.setAttribute('aria-label',t.team+' — '+t.sport+' category');el.innerHTML='<div class="siq-archive" aria-hidden="true"></div><div class="siq-year">'+t.year+'</div><div class="siq-inner"><div><div class="siq-kicker">Sports IQ / Toronto legends / Round '+(i+1)+'</div><div class="siq-sport">'+t.sport+'</div><div class="siq-team">'+t.team+'</div><div class="siq-moment">'+t.moment+'<small>'+t.year+' • '+t.detail+'</small></div></div><img class="siq-logo" alt="'+t.team+' logo" src="'+t.logo+'"></div><button class="siq-skip" type="button">Skip intro</button>';
+ const archive=el.querySelector('.siq-archive');for(let j=0;j<3;j++){const img=document.createElement('img');img.className='siq-shot';img.alt='';img.src='https://i.ytimg.com/vi/'+t.ids[j%t.ids.length]+'/'+(j===1?'0':'hqdefault')+'.jpg';img.style.setProperty('--delay',(.1+j*.96)+'s');archive.append(img);}
+ const logo=el.querySelector('.siq-logo');logo.onerror=()=>{const fallback=document.createElement('div');fallback.className='siq-logo';fallback.style.cssText='font-size:clamp(70px,18vw,220px);text-align:center';fallback.textContent=['⚾','🏒','🏀','🏈'][i];logo.replaceWith(fallback);};
+ // Optional locally supplied licensed highlight video; the animated archive remains the fallback.
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.createElement('video');v.className='siq-clip';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.src='highlights/'+t.file+'.mp4';v.onplaying=()=>v.classList.add('ready');v.onerror=()=>v.remove();el.prepend(v);v.play().catch(()=>v.remove());}
+ document.body.append(el);const dismiss=()=>{if(el.isConnected){el.querySelector('video')?.pause();el.remove();}};el.querySelector('.siq-skip').onclick=dismiss;setTimeout(dismiss,3250);
+}
+const stingerQuiz=quiz,stingerHome=home,stingerResults=results,stingerPerformance=performance;
+quiz=function(...args){const i=questions[index].sport;const changed=i!==lastSport;stingerQuiz(...args);if(changed)showStinger(i);};
+home=function(...args){removeStinger();return stingerHome(...args);};results=function(...args){removeStinger();return stingerResults(...args);};performance=function(...args){removeStinger();return stingerPerformance(...args);};
